@@ -2,7 +2,7 @@
 
 [Buefy](https://buefy.org) for [Nuxt](https://nuxt.com) 3 and 4. It imports Buefy's components when you use them, and sets up the styles, toasts and dialogs.
 
-> **Not published to npm yet.**
+> **Public preview.** The module is tested and ready to try, but options can still change before 1.0. Please [report problems](https://github.com/buefy/nuxt/issues).
 
 ## Install
 
