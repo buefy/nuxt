@@ -40,6 +40,10 @@ describe('@buefy/nuxt', async () => {
         expect(html).toContain('year 2026')
     })
 
+    it('prefers composables of the app', async () => {
+        expect(await $fetch<string>('/')).toContain('snackbar of the app')
+    })
+
     it('hydrates, and opens toasts and dialogs', async () => {
         const { page, problems } = await open('/')
         await page.click('.toast-button')

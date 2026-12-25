@@ -1,6 +1,3 @@
-import { createRequire } from 'node:module'
-import { join } from 'node:path'
-
 import {
     addComponent,
     addImports,
@@ -8,10 +5,16 @@ import {
     addTypeTemplate,
     createResolver,
     defineNuxtModule,
+    useLogger,
 } from '@nuxt/kit'
 import type { BuefyConfigOptions } from 'buefy'
 
+import { getComponentNames } from './components'
+import { findFunctions } from './options'
+import type { BuefyStaticOptions } from './options'
 import { createThemeScript } from './theme'
+
+export type { BuefyStaticOptions }
 
 export interface ThemeOptions {
     /** The `storage-key` of your theme switcher. */
@@ -28,7 +31,7 @@ export interface ModuleOptions {
     /** Apply the saved theme before the page is shown. Use it with `BThemeSwitcher`. */
     theme?: boolean | ThemeOptions
     /** Buefy's options. Set those that are functions in `app.config.ts` instead. */
-    options?: BuefyConfigOptions
+    options?: BuefyStaticOptions
 }
 
 const composables = [
@@ -39,18 +42,6 @@ const composables = [
     'useSnackbar',
     'useToast',
 ]
-
-/** The names of all components in the installed version of Buefy. */
-function getComponentNames(rootDir: string): string[] {
-    const require = createRequire(join(rootDir, 'package.json'))
-    let path: string
-    try {
-        path = require.resolve('buefy')
-    } catch {
-        throw new Error('[@buefy/nuxt] Buefy is not installed. Run `npm install buefy`.')
-    }
-    return Object.keys(require(path)).filter((name) => /^B[A-Z]/.test(name))
-}
 
 export default defineNuxtModule<ModuleOptions>({
     meta: {
@@ -77,6 +68,12 @@ export default defineNuxtModule<ModuleOptions>({
         // First, so that the styles of the app override it
         if (options.css) nuxt.options.css.unshift('buefy/dist/css/buefy.css')
 
+        for (const key of findFunctions(options.options ?? {})) {
+            useLogger('@buefy/nuxt').warn(
+                `\`buefy.options.${key}\` holds a function, which nuxt.config.ts can't pass to the app. Set it in \`buefy\` in app.config.ts instead.`,
+            )
+        }
+
         // `app.config.ts` overrides these, and can hold functions
         const appConfig = nuxt.options.appConfig as { buefy?: BuefyConfigOptions }
         appConfig.buefy = { ...options.options, ...appConfig.buefy }
@@ -96,7 +93,8 @@ export {}
 
         if (options.programmatic) {
             addPlugin(resolve('./runtime/programmatic'))
-            addImports(composables.map((name) => ({ name, from: 'buefy' })))
+            // The low priority lets the app and its layers have their own
+            addImports(composables.map((name) => ({ name, from: 'buefy', priority: -1000 })))
         }
         addPlugin(resolve('./runtime/options'))
 

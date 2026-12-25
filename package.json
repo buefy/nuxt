@@ -1,6 +1,6 @@
 {
   "name": "@buefy/nuxt",
-  "version": "0.1.0",
+  "version": "0.1.0-rc.0",
   "description": "Nuxt module for Buefy: Vue 3 components based on Bulma",
   "keywords": [
     "nuxt",

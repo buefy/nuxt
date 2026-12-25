@@ -7,11 +7,10 @@
 ## Install
 
 ```sh
-npm install buefy
 npx nuxt module add @buefy/nuxt
 ```
 
-The second command also adds the module to `nuxt.config.ts`:
+This also installs Buefy, and adds the module to `nuxt.config.ts`. To do it by hand, run `npm install buefy @buefy/nuxt` and add the module yourself:
 
 ```ts
 export default defineNuxtConfig({
@@ -35,7 +34,7 @@ const toast = useToast()
 </template>
 ```
 
-`useDialog`, `useLoading`, `useModal`, `useNotification`, `useSnackbar` and `useToast` are imported automatically too.
+`useDialog`, `useLoading`, `useModal`, `useNotification`, `useSnackbar` and `useToast` are imported automatically too. If your app has its own composable with one of these names, that one is used.
 
 Icons need the CSS of an icon pack. For Buefy's default, run `npm install @mdi/font` and add `css: ['@mdi/font/css/materialdesignicons.min.css']` to `nuxt.config.ts`.
 
@@ -58,11 +57,11 @@ export default defineNuxtConfig({
 | `css`          | `true`  | Loads Buefy's CSS, with Bulma. Turn it off if you use [your own Sass file][sass].                        |
 | `programmatic` | `true`  | Sets up `useToast()`, `$buefy.toast` and the others. Turn it off if you don't use them, to ship less JS. |
 | `theme`        | `false` | Applies the saved theme before the page is shown. See below.                                             |
-| `options`      | `{}`    | [Buefy's options][options].                                                                              |
+| `options`      | `{}`    | [Buefy's options][options], except those that are functions. See below.                                  |
 
 ### Options that are functions
 
-Put them in `app.config.ts`, because `nuxt.config.ts` can't pass functions to the app:
+Put them in `app.config.ts`, because `nuxt.config.ts` can't pass functions to the app. The same goes for `iconAliases` with a component. The build warns you if it finds a function in `buefy.options`.
 
 ```ts
 export default defineAppConfig({
@@ -82,7 +81,11 @@ buefy: {
 }
 ```
 
-This adds a small inline script, so a strict content security policy has to allow it.
+This adds a small inline script. If your content security policy blocks it, it blocks Nuxt's own inline scripts too. [`nuxt-security`](https://nuxt-security.vercel.app) allows them all with a nonce.
+
+### Server rendering
+
+Buefy keeps its options in one place for the whole server. Don't call `ConfigProgrammatic.setOptions` with values for one visitor, such as their language, because other visitors get them too.
 
 ## Known problem
 
