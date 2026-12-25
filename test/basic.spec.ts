@@ -75,9 +75,8 @@ describe('@buefy/nuxt', async () => {
         await page.close()
     })
 
-    // Buefy makes the ids of tabs from Vue's internal `uid`, which keeps counting on
-    // the server. Change it to `it` when that is fixed in Buefy
-    it.fails('hydrates tabs after many requests', async () => {
+    // The server has handled other requests before, so ids must not come from a counter
+    it('hydrates tabs after many requests', async () => {
         for (let i = 0; i < 5; i++) await $fetch('/ids')
         const { page, problems } = await open('/ids')
         expect(problems).toEqual([])

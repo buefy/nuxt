@@ -10,7 +10,7 @@
 npx nuxt module add @buefy/nuxt
 ```
 
-This also installs Buefy, and adds the module to `nuxt.config.ts`. To do it by hand, run `npm install buefy @buefy/nuxt` and add the module yourself:
+This also installs Buefy (3.3.3 or newer), and adds the module to `nuxt.config.ts`. To do it by hand, run `npm install buefy @buefy/nuxt` and add the module yourself:
 
 ```ts
 export default defineNuxtConfig({
@@ -89,7 +89,7 @@ Buefy keeps its options in one place for the whole server. Don't call `ConfigPro
 
 ## Known problem
 
-`<b-tabs>` can cause hydration warnings, because Buefy generates different ids on the server and in the browser. This has to be fixed in Buefy.
+`<b-colorpicker>` can cause hydration warnings, because Buefy 3.3 generates different ids on the server and in the browser. This is fixed in Buefy 3.4.
 
 ## Contributing
 
