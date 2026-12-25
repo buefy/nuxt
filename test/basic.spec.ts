@@ -1,32 +1,10 @@
-import { fileURLToPath } from 'node:url'
-
 import { $fetch, createPage, setup, url } from '@nuxt/test-utils/e2e'
 import { describe, expect, it } from 'vitest'
 
-describe('@buefy/nuxt', async () => {
-    await setup({
-        rootDir: fileURLToPath(new URL('./fixtures/basic', import.meta.url)),
-        browser: true,
-        browserOptions: {
-            type: 'chromium',
-            // Set it to use a browser that is already installed
-            launch: { executablePath: process.env.CHROMIUM_PATH || undefined },
-        },
-    })
+import { browserOptions, fixture, open } from './utils'
 
-    /** Opens a page and collects what goes wrong in it. */
-    async function open(path: string) {
-        const problems: string[] = []
-        const page = await createPage()
-        page.on('console', (message) => {
-            if (['error', 'warning'].includes(message.type())) problems.push(message.text())
-        })
-        page.on('pageerror', (error) => problems.push(error.message))
-        await page.goto(url(path), {
-            waitUntil: 'networkidle',
-        })
-        return { page, problems }
-    }
+describe('@buefy/nuxt', async () => {
+    await setup({ rootDir: fixture('basic'), browser: true, browserOptions })
 
     it('renders components on the server', async () => {
         const html = await $fetch<string>('/')
@@ -72,14 +50,6 @@ describe('@buefy/nuxt', async () => {
         await page.route('**/_nuxt/**', (route) => route.abort())
         await page.goto(url('/'))
         expect(await page.getAttribute('html', 'data-theme')).toBe('dark')
-        await page.close()
-    })
-
-    // The server has handled other requests before, so ids must not come from a counter
-    it('hydrates tabs after many requests', async () => {
-        for (let i = 0; i < 5; i++) await $fetch('/ids')
-        const { page, problems } = await open('/ids')
-        expect(problems).toEqual([])
         await page.close()
     })
 })

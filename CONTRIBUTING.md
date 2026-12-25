@@ -27,10 +27,10 @@ npm test
 npm pack
 ```
 
-To use a Chromium that is already installed, set `CHROMIUM_PATH` for `npm test`.
+To use a Chromium that is already installed, set `CHROMIUM_PATH` for `npm test`. CI also runs the tests with the oldest supported versions, and `node test/package.mjs`, which installs the packed module in a new app.
 
 - Add a test for a change in behavior, and update the README if users will notice it.
-- Don't silence a hydration warning to make a test pass. If the cause is in Buefy, mark the test with `it.fails` and link to the Buefy issue.
+- Don't silence a hydration warning to make a test pass. If the cause is in Buefy, mark the test with `fails` for the versions that have the bug, as in `test/utils.ts`, and link to the Buefy issue.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for the pull request's title, such as `fix: load the CSS first`. It becomes the commit message.
 - Don't change the version. Maintainers do that for a release.
 - Say in the pull request if it contains AI-generated code. You are responsible for that code, so read and test it first.

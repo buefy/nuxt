@@ -17,12 +17,57 @@ concurrency:
 
 jobs:
     test:
-        name: test (nuxt ${{ matrix.nuxt }})
+        name: test (${{ matrix.name }})
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
-                nuxt: [3, 4]
+                include:
+                    - { name: Nuxt 4, node: 24, nuxt: 4, vue: latest, buefy: latest }
+                    - { name: 'Nuxt 4, next Node', node: 26, nuxt: 4, vue: latest, buefy: latest }
+                    - { name: Nuxt 3, node: 22, nuxt: 3, vue: latest, buefy: latest }
+                    # With current dependencies, even an empty app can't load its scripts in Nuxt
+                    # 4.0, and both of these can't generate a static site
+                    - name: oldest Nuxt 4
+                      node: 22
+                      nuxt: 4.1.0
+                      vue: latest
+                      buefy: latest
+                      skip-static: true
+                    - name: oldest versions
+                      node: 22
+                      nuxt: 3.21.0
+                      vue: 3.5.27
+                      buefy: 3.3.3
+                      skip-static: true
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: ${{ matrix.node }}
+                  cache: npm
+            - run: npm ci
+            - run: npm install --no-save nuxt@${{ matrix.nuxt }} vue@${{ matrix.vue }} buefy@${{ matrix.buefy }}
+            - name: Show the versions
+              run: |
+                  for name in nuxt vue buefy; do
+                      node -p "'$name ' + require('./node_modules/$name/package.json').version"
+                  done
+            - run: npx playwright-core install --with-deps chromium-headless-shell
+            - run: npm run dev:prepare
+            - run: npm run test:format
+            - run: npm run test:types
+            - run: npm test
+              env:
+                  SKIP_STATIC: ${{ matrix.skip-static }}
+
+    package:
+        name: package (${{ matrix.manager }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                manager: [npm, pnpm]
         steps:
             - uses: actions/checkout@v7
             - uses: actions/setup-node@v7
@@ -30,10 +75,5 @@ jobs:
                   node-version-file: .nvmrc
                   cache: npm
             - run: npm ci
-            - run: npm install --no-save nuxt@${{ matrix.nuxt }} buefy@latest
             - run: npx playwright-core install --with-deps chromium-headless-shell
-            - run: npm run dev:prepare
-            - run: npm run test:format
-            - run: npm run test:types
-            - run: npm test
-            - run: npm pack
+            - run: node test/package.mjs ${{ matrix.manager }}
