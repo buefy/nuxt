@@ -36,7 +36,33 @@ const toast = useToast()
 
 `useDialog`, `useLoading`, `useModal`, `useNotification`, `useSnackbar` and `useToast` are imported automatically too. If your app has its own composable with one of these names, that one is used.
 
+If a component's name is only known at runtime, import the component. `<component is="BButton">` with a string doesn't work, because only the components that you use are added to the app:
+
+```vue
+<script setup lang="ts">
+import { BButton, BTag } from '#components'
+
+const props = defineProps<{ button: boolean }>()
+</script>
+
+<template>
+    <component :is="props.button ? BButton : BTag">Hello</component>
+</template>
+```
+
 Icons need the CSS of an icon pack. For Buefy's default, run `npm install @mdi/font` and add `css: ['@mdi/font/css/materialdesignicons.min.css']` to `nuxt.config.ts`.
+
+Do you already use Buefy in a Nuxt app, with your own plugin or with `nuxt-buefy`? See [MIGRATION.md](MIGRATION.md).
+
+## Versions
+
+| Package | Supported            | Tested                                |
+| ------- | -------------------- | ------------------------------------- |
+| Nuxt    | 4, and 3.21 or later | 3.21.0, 4.1.0, and the latest 3 and 4 |
+| Buefy   | 3.3.3 or later       | 3.3.3 and the latest                  |
+| Node.js | What Nuxt supports   | 22, 24 and 26                         |
+
+Use a recent version of Nuxt. With current dependencies, new installs of Nuxt 4.0 can't load their own scripts, and `nuxt generate` fails in some older versions of Nuxt 3 and 4, with or without this module.
 
 ## Options
 
@@ -58,6 +84,25 @@ export default defineNuxtConfig({
 | `programmatic` | `true`  | Sets up `useToast()`, `$buefy.toast` and the others. Turn it off if you don't use them, to ship less JS. |
 | `theme`        | `false` | Applies the saved theme before the page is shown. See below.                                             |
 | `options`      | `{}`    | [Buefy's options][options], except those that are functions. See below.                                  |
+
+### Your own Sass
+
+Install `sass`, turn off `css`, and load your own file:
+
+```ts
+export default defineNuxtConfig({
+    modules: ['@buefy/nuxt'],
+    css: ['~/assets/main.scss'],
+    buefy: { css: false },
+})
+```
+
+```scss
+@use 'bulma/sass' with (
+    $primary: #ff0000
+);
+@use 'buefy/src/scss/buefy';
+```
 
 ### Options that are functions
 
@@ -83,13 +128,23 @@ buefy: {
 
 This adds a small inline script. If your content security policy blocks it, it blocks Nuxt's own inline scripts too. [`nuxt-security`](https://nuxt-security.vercel.app) allows them all with a nonce.
 
-### Server rendering
+## Server rendering
 
-Buefy keeps its options in one place for the whole server. Don't call `ConfigProgrammatic.setOptions` with values for one visitor, such as their language, because other visitors get them too.
+The module works with server rendering, for static sites, and with `ssr: false`. When the server renders your pages, some things need care:
 
-## Known problem
+- **Toasts, dialogs and others that you open from code** only work in the browser. Open them after a click or in `onMounted`. During server rendering they throw `Cannot read properties of undefined (reading 'createElement')`.
+- **Options are shared.** Buefy keeps them in one place for the whole server. Don't call `ConfigProgrammatic.setOptions` with values for one visitor, such as their language, because other visitors get them too.
+- **Date and time pickers** can cause hydration warnings, because the server doesn't know the visitor's language, time zone or clock:
+    - Set `defaultLocale` in `buefy.options`, such as `'en-US'`. Otherwise the server and the browser each use their own language.
+    - Put a date picker that shows the current month in [`<ClientOnly>`][client-only], because it marks today. It does so without a value too. Do the same with a picker that shows a time, unless the server and all visitors use the same time zone.
 
-`<b-colorpicker>` can cause hydration warnings, because Buefy 3.3 generates different ids on the server and in the browser. This is fixed in Buefy 3.4.
+## Known problems
+
+These are bugs in Buefy, not in the module:
+
+- `<b-colorpicker>` causes hydration warnings, because its ids differ between the server and the browser. Buefy 3.4 fixes it.
+- A `<b-dialog>` in a template that is still open when the visitor goes to another page stays open. Buefy 3.4 fixes it.
+- `<b-dropdown append-to-body>` blocks clicks at the top of the page, even when it is closed ([#4615](https://github.com/buefy/buefy/issues/4615)).
 
 ## Contributing
 
@@ -101,4 +156,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to set up the module, run its tests and r
 
 [sass]: https://buefy.org/documentation/sass
 [options]: https://buefy.org/documentation/constructor-options
+[client-only]: https://nuxt.com/docs/api/components/client-only
 [switcher]: https://buefy.org/documentation/themeswitcher
