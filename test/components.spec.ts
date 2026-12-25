@@ -23,6 +23,11 @@ describe('components', async () => {
         await page.close()
     })
 
+    it('renders a component that is chosen at runtime', async () => {
+        const html = await $fetch<string>('/components/layout')
+        expect(html).toMatch(/<span class="tag[^>]*>.*Chosen at runtime/)
+    })
+
     describe.each(groups)('%s', (group) => {
         const path = `/components/${group}`
         const known = group === 'colorpicker' ? fixedInBuefy34 : {}
