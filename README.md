@@ -91,18 +91,9 @@ Buefy keeps its options in one place for the whole server. Don't call `ConfigPro
 
 `<b-tabs>` can cause hydration warnings, because Buefy generates different ids on the server and in the browser. This has to be fixed in Buefy.
 
-## Development
+## Contributing
 
-```sh
-npm install
-npx playwright-core install chromium
-npm run dev:prepare
-npm run dev         # the test app
-npm test
-npm run test:types
-```
-
-To use a Chromium that is already installed, set `CHROMIUM_PATH` for `npm test`.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to set up the module, run its tests and release it.
 
 ## License
 

@@ -1,0 +1,73 @@
+name: Publish @buefy/nuxt to npm
+
+on:
+    release:
+        types: [published]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: npm-publish
+
+# npm trusts this file name and environment. Renaming either one breaks publishing
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        environment: npm-publish
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: '22.x'
+                  registry-url: 'https://registry.npmjs.org'
+                  package-manager-cache: false
+            - name: Check the commit and version, and choose the npm tag
+              id: npm
+              env:
+                  RELEASE_TAG: ${{ github.event.release.tag_name }}
+              run: |
+                  if ! git merge-base --is-ancestor HEAD origin/main; then
+                      echo "::error::This commit is not on main"
+                      exit 1
+                  fi
+                  version=$(node -p "require('./package.json').version")
+                  if [[ $GITHUB_EVENT_NAME == release && $RELEASE_TAG != "v$version" ]]; then
+                      echo "::error::The release is $RELEASE_TAG, but package.json has $version"
+                      exit 1
+                  fi
+                  # A prerelease such as 0.2.0-rc.0 goes to a tag named after its kind (`rc`)
+                  tag=latest
+                  if [[ $version == *-* ]]; then
+                      tag=${version#*-}
+                      tag=${tag%%.*}
+                      [[ $tag =~ ^[a-z]+$ && $tag != latest ]] || tag=next
+                  fi
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+                  echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            - run: npm ci
+            - run: npx playwright-core install --with-deps chromium-headless-shell
+            - run: npm run dev:prepare
+            - run: npm run test:format
+            - run: npm run test:types
+            - run: npm test
+            # Trusted publishing needs npm 11.5.1 or later, and Node 22 comes with npm 10
+            - run: npm install -g npm@11
+            # Skips a version that is already on npm, so a failed run can be run again
+            - name: Publish
+              env:
+                  VERSION: ${{ steps.npm.outputs.version }}
+                  TAG: ${{ steps.npm.outputs.tag }}
+              run: |
+                  if [[ $(npm view "@buefy/nuxt@$VERSION" version 2>/dev/null) == "$VERSION" ]]; then
+                      echo "@buefy/nuxt@$VERSION is already on npm"
+                  else
+                      npm publish --access public --tag "$TAG"
+                  fi
