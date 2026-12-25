@@ -1,0 +1,66 @@
+{
+  "name": "@buefy/nuxt",
+  "version": "0.1.0-rc.0",
+  "description": "Nuxt module for Buefy: Vue 3 components based on Bulma",
+  "keywords": [
+    "nuxt",
+    "nuxt-module",
+    "buefy",
+    "bulma",
+    "vue",
+    "vue3",
+    "components"
+  ],
+  "license": "MIT",
+  "author": "Wesley Ford",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/buefy/nuxt.git"
+  },
+  "bugs": "https://github.com/buefy/nuxt/issues",
+  "homepage": "https://github.com/buefy/nuxt#readme",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
+    }
+  },
+  "main": "./dist/module.mjs",
+  "types": "./dist/types.d.mts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "prepack": "nuxt-module-build build",
+    "dev:prepare": "nuxt-module-build build --stub && nuxt-module-build prepare && nuxt prepare test/fixtures/basic",
+    "dev": "nuxt dev test/fixtures/basic",
+    "format": "prettier --write .",
+    "test:format": "prettier --check .",
+    "test:types": "nuxt typecheck test/fixtures/basic",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nuxt/kit": "^3.21.0 || ^4.0.0"
+  },
+  "peerDependencies": {
+    "buefy": "^3.3.0"
+  },
+  "devDependencies": {
+    "@nuxt/module-builder": "^1.0.4",
+    "@nuxt/schema": "^4.7.1",
+    "@nuxt/test-utils": "^4.5.0",
+    "@types/node": "^22.20.8",
+    "buefy": "^3.3.1",
+    "esbuild": "^0.28.0",
+    "nuxt": "^4.7.1",
+    "playwright-core": "^1.55.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.0",
+    "vue-tsc": "^3.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
