@@ -1,0 +1,39 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    schedule:
+        # Every Monday, to find out when a new Buefy or Nuxt breaks the module
+        - cron: '0 6 * * 1'
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    test:
+        name: test (nuxt ${{ matrix.nuxt }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                nuxt: [3, 4]
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm ci
+            - run: npm install --no-save nuxt@${{ matrix.nuxt }} buefy@latest
+            - run: npx playwright-core install --with-deps chromium-headless-shell
+            - run: npm run dev:prepare
+            - run: npm run test:format
+            - run: npm run test:types
+            - run: npm test
+            - run: npm pack
