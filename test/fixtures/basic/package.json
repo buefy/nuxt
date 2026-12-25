@@ -1,5 +1,8 @@
 {
   "name": "fixture-basic",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "buefy": "*"
+  }
 }
