@@ -26,6 +26,12 @@ jobs:
                     - { name: Nuxt 4, node: 24, nuxt: 4, vue: latest, buefy: latest }
                     - { name: 'Nuxt 4, next Node', node: 26, nuxt: 4, vue: latest, buefy: latest }
                     - { name: Nuxt 3, node: 22, nuxt: 3, vue: latest, buefy: latest }
+                    - name: Firefox
+                      node: 24
+                      nuxt: 4
+                      vue: latest
+                      buefy: latest
+                      browser: firefox
                     # With current dependencies, even an empty app can't load its scripts in Nuxt
                     # 4.0, and both of these can't generate a static site
                     - name: oldest Nuxt 4
@@ -53,13 +59,14 @@ jobs:
                   for name in nuxt vue buefy; do
                       node -p "'$name ' + require('./node_modules/$name/package.json').version"
                   done
-            - run: npx playwright-core install --with-deps chromium-headless-shell
+            - run: npx playwright-core install --with-deps ${{ matrix.browser || 'chromium-headless-shell' }}
             - run: npm run dev:prepare
             - run: npm run test:format
             - run: npm run test:types
             - run: npm test
               env:
                   SKIP_STATIC: ${{ matrix.skip-static }}
+                  BROWSER: ${{ matrix.browser }}
 
     package:
         name: package (${{ matrix.manager }})
