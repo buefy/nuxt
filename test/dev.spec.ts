@@ -1,10 +1,15 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 
 import { setup } from '@nuxt/test-utils/e2e'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { browserOptions, fixture, open } from './utils'
+
+const { version } = createRequire(import.meta.url)('nuxt/package.json') as { version: string }
+/** Before 4.3, Nuxt 4 resets a page when it changes, also in an app without Buefy. */
+const keepsState = !/^4\.[0-2]\./.test(version)
 
 describe('development server', async () => {
     // A copy, because the test changes a page
@@ -37,7 +42,7 @@ const text = ref('')
         // The first load in development compiles everything
         const { page: tab, problems } = await open('/', undefined, 60_000)
         await tab.waitForSelector('.button:has-text("Before")')
-        // A reload would lose this, and what the visitor typed
+        // A reload would lose this
         await tab.fill('.input', 'Ada')
         await tab.evaluate(() => Object.assign(window, { sameDocument: true }))
 
@@ -49,7 +54,7 @@ const text = ref('')
         await tab.waitForSelector('.button:has-text("After")')
         await tab.waitForSelector('.tag:has-text("New")')
         expect(await tab.evaluate(() => 'sameDocument' in window)).toBe(true)
-        expect(await tab.inputValue('.input')).toBe('Ada')
+        if (keepsState) expect(await tab.inputValue('.input')).toBe('Ada')
         await tab.close()
         expect(problems).toEqual([])
     }, 120_000)
