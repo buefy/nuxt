@@ -1,7 +1,7 @@
 import { $fetch, fetch, setup } from '@nuxt/test-utils/e2e'
 import { describe, expect, it } from 'vitest'
 
-import { browserOptions, fixture, open } from './utils'
+import { browserOptions, fixture, hasOptionsPerApp, open } from './utils'
 
 describe('programmatic components', async () => {
     await setup({ rootDir: fixture('basic'), browser: true, browserOptions })
@@ -29,5 +29,15 @@ describe('programmatic components', async () => {
     it('gives each request the options of the app', async () => {
         expect(await $fetch<string>('/server/set-options')).toContain('fa fa-home')
         expect(await $fetch<string>('/')).toContain('fas fa-home')
+    })
+
+    it.runIf(hasOptionsPerApp)('keeps options that a request sets to itself', async () => {
+        const requests = Array.from({ length: 20 }, async (_, index) => {
+            const pack = ['mdi', 'fab', ''][index % 3]
+            const query = { pack, wait: (index * 7) % 50 }
+            const html = await $fetch<string>('/server/own-options', { query })
+            expect(html).toMatch(new RegExp(`<i class="${pack || 'fas'} `))
+        })
+        await Promise.all(requests)
     })
 })

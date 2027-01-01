@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -9,7 +9,7 @@ import { promisify } from 'node:util'
 import { setup } from '@nuxt/test-utils/e2e'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { browserOptions, fixture, open } from './utils'
+import { browserOptions, fixture, hasOptionsPerApp, open } from './utils'
 
 const types: Record<string, string> = {
     '.css': 'text/css',
@@ -79,15 +79,31 @@ describe.each(modes)('custom app (%s)', async (mode) => {
         expect(problems).toEqual([])
     })
 
+    it('bundles only the components that the app uses', async () => {
+        const directory = join(rootDir, '.output', mode, 'public/_nuxt')
+        const names = (await readdir(directory)).filter((name) => name.endsWith('.js'))
+        const files = await Promise.all(
+            names.map((name) => readFile(join(directory, name), 'utf8')),
+        )
+        const code = files.join('')
+        // Class names, because minifying keeps them
+        expect(code).toContain('tab-content')
+        for (const name of ['b-clockpicker', 'colorpicker', 'taginput', 'carousel-items']) {
+            expect(code).not.toContain(name)
+        }
+    })
+
     it('leaves out the programmatic components', async () => {
         const { page } = await open(origin)
         const properties = await page.evaluate(() => {
             const root = document.querySelector('#__nuxt') as unknown as {
-                __vue_app__: { config: { globalProperties: object } }
+                __vue_app__: { config: { globalProperties: { $buefy?: object } } }
             }
-            return Object.keys(root.__vue_app__.config.globalProperties)
+            const { $buefy } = root.__vue_app__.config.globalProperties
+            return $buefy && Object.keys($buefy)
         })
-        expect(properties).not.toContain('$buefy')
+        // Buefy's own plugin for options adds `config`
+        expect(properties).toEqual(hasOptionsPerApp ? ['config'] : undefined)
         await page.close()
     })
 

@@ -133,7 +133,7 @@ This adds a small inline script. If your content security policy blocks it, it b
 The module works with server rendering, for static sites, and with `ssr: false`. When the server renders your pages, some things need care:
 
 - **Toasts, dialogs and others that you open from code** only work in the browser. Open them after a click or in `onMounted`. During server rendering they throw `Cannot read properties of undefined (reading 'createElement')`.
-- **Options are shared.** Buefy keeps them in one place for the whole server. Don't call `ConfigProgrammatic.setOptions` with values for one visitor, such as their language, because other visitors get them too.
+- **Options for one visitor**, such as their language, need Buefy 3.6. Set them with `$buefy.config.setOptions()`, which only changes the options of the current request. Don't use `ConfigProgrammatic.setOptions()` for this. It changes the options for all visitors, and so does `$buefy.config.setOptions()` before Buefy 3.6.
 - **Date and time pickers** can cause hydration warnings, because the server doesn't know the visitor's language, time zone or clock:
     - Set `defaultLocale` in `buefy.options`, such as `'en-US'`. Otherwise the server and the browser each use their own language.
     - Put a date picker that shows the current month in [`<ClientOnly>`][client-only], because it marks today. It does so without a value too. Do the same with a picker that shows a time, unless the server and all visitors use the same time zone.
