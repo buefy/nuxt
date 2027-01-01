@@ -32,6 +32,8 @@ jobs:
                       vue: latest
                       buefy: latest
                       browser: firefox
+                    # Not a required check, because the cause of a failure can be in Buefy
+                    - { name: Buefy release candidate, node: 24, nuxt: 4, vue: latest, buefy: rc }
                     # With current dependencies, even an empty app can't load its scripts in Nuxt
                     # 4.0, and both of these can't generate a static site
                     - name: oldest Nuxt 4
@@ -53,7 +55,17 @@ jobs:
                   node-version: ${{ matrix.node }}
                   cache: npm
             - run: npm ci
-            - run: npm install --no-save nuxt@${{ matrix.nuxt }} vue@${{ matrix.vue }} buefy@${{ matrix.buefy }}
+            - name: Install the versions to test
+              env:
+                  BUEFY: ${{ matrix.buefy }}
+              run: |
+                  if [[ $BUEFY == rc ]]; then
+                      latest=$(npm view buefy@latest version)
+                      rc=$(npm view buefy@rc version)
+                      # Between a release and the next candidate, `rc` is older than `latest`
+                      npx --no-install semver --include-prerelease --range ">$latest" "$rc" || BUEFY=latest
+                  fi
+                  npm install --no-save nuxt@${{ matrix.nuxt }} vue@${{ matrix.vue }} "buefy@$BUEFY"
             - name: Show the versions
               run: |
                   for name in nuxt vue buefy; do
