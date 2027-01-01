@@ -9,7 +9,7 @@ import { promisify } from 'node:util'
 import { setup } from '@nuxt/test-utils/e2e'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { browserOptions, fixture, open } from './utils'
+import { browserOptions, fixture, hasOptionsPerApp, open } from './utils'
 
 const types: Record<string, string> = {
     '.css': 'text/css',
@@ -97,11 +97,13 @@ describe.each(modes)('custom app (%s)', async (mode) => {
         const { page } = await open(origin)
         const properties = await page.evaluate(() => {
             const root = document.querySelector('#__nuxt') as unknown as {
-                __vue_app__: { config: { globalProperties: object } }
+                __vue_app__: { config: { globalProperties: { $buefy?: object } } }
             }
-            return Object.keys(root.__vue_app__.config.globalProperties)
+            const { $buefy } = root.__vue_app__.config.globalProperties
+            return $buefy && Object.keys($buefy)
         })
-        expect(properties).not.toContain('$buefy')
+        // Buefy's own plugin for options adds `config`
+        expect(properties).toEqual(hasOptionsPerApp ? ['config'] : undefined)
         await page.close()
     })
 
