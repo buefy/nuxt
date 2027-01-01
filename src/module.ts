@@ -9,7 +9,7 @@ import {
 } from '@nuxt/kit'
 import type { BuefyConfigOptions } from 'buefy'
 
-import { getComponentNames } from './components'
+import { getComponentNames, getExportNames } from './components'
 import { findFunctions } from './options'
 import type { BuefyStaticOptions } from './options'
 import { createThemeScript } from './theme'
@@ -96,7 +96,14 @@ export {}
             // The low priority lets the app and its layers have their own
             addImports(composables.map((name) => ({ name, from: 'buefy', priority: -1000 })))
         }
-        addPlugin(resolve('./runtime/options'))
+        // Buefy 3.6 can keep the options of each app, and so of each request, apart
+        addPlugin(
+            resolve(
+                getExportNames(nuxt.options.rootDir).includes('BuefyOptions')
+                    ? './runtime/app-options'
+                    : './runtime/options',
+            ),
+        )
 
         if (options.theme) {
             const theme = options.theme === true ? {} : options.theme

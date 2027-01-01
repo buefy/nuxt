@@ -3,11 +3,11 @@ import type { BuefyConfigOptions } from 'buefy'
 /** Buefy's options that `nuxt.config.ts` can hold: all except those that are functions. */
 export type BuefyStaticOptions = {
     [
-        K in keyof BuefyConfigOptions as NonNullable<BuefyConfigOptions[K]> extends (
-            ...args: never[]
-        ) => unknown
-            ? never
-            : K
+        K in keyof BuefyConfigOptions as [
+            Extract<BuefyConfigOptions[K], (...args: never[]) => unknown>,
+        ] extends [never]
+            ? K
+            : never
     ]: BuefyConfigOptions[K]
 }
 
