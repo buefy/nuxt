@@ -27,7 +27,7 @@ npm test
 npm pack
 ```
 
-To use a Chromium that is already installed, set `CHROMIUM_PATH` for `npm test`. `BROWSER=firefox npm test` uses Firefox, after `npx playwright-core install firefox`. CI also runs the tests with the oldest supported versions, with Buefy's newest release candidate, and `node test/package.mjs`, which installs the packed module in a new app.
+To use a Chromium that is already installed, set `CHROMIUM_PATH` for `npm test`. `BROWSER=firefox npm test` uses Firefox, after `npx playwright-core install firefox`. `webkit`, the engine of Safari, works the same way. CI also runs the tests with the oldest supported versions, with Buefy's newest release candidate, and `node test/package.mjs`, which installs the packed module in a new app.
 
 - Add a test for a change in behavior, and update the README if users will notice it.
 - Don't silence a hydration warning to make a test pass. If the cause is in Buefy, mark the test with `fails` for the versions that have the bug, as in `test/utils.ts`, and link to the Buefy issue.
