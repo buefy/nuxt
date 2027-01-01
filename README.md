@@ -2,7 +2,7 @@
 
 [Buefy](https://buefy.org) for [Nuxt](https://nuxt.com) 3 and 4. It imports Buefy's components when you use them, and sets up the styles, toasts and dialogs.
 
-> **Not published to npm yet.**
+> **Public preview.** The module is tested and ready to try, but options can still change before 1.0. Please [report problems](https://github.com/buefy/nuxt/issues).
 
 ## Install
 
@@ -140,10 +140,10 @@ The module works with server rendering, for static sites, and with `ssr: false`.
 
 ## Known problems
 
-These are bugs in Buefy, not in the module:
+These are bugs in Buefy 3.3, not in the module. Update to Buefy 3.4 to fix them:
 
-- `<b-colorpicker>` causes hydration warnings, because its ids differ between the server and the browser. Buefy 3.4 fixes it.
-- A `<b-dialog>` in a template that is still open when the visitor goes to another page stays open. Buefy 3.4 fixes it.
+- `<b-colorpicker>` causes hydration warnings, because its ids differ between the server and the browser.
+- A `<b-dialog>` in a template that is still open when the visitor goes to another page stays open.
 - `<b-dropdown append-to-body>` blocks clicks at the top of the page, even when it is closed ([#4615](https://github.com/buefy/buefy/issues/4615)).
 
 ## Contributing
