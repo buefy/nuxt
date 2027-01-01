@@ -50,5 +50,10 @@ export async function open(path: string, options?: PageOptions, timeout = 10_000
     })
     page.on('pageerror', (error) => problems.push(error.message))
     await page.goto(/^http/.test(path) ? path : url(path), { waitUntil: 'networkidle' })
+    // A quiet network doesn't mean that the app has started, mostly in a slow browser
+    await page.waitForFunction(() => {
+        const { useNuxtApp } = window as { useNuxtApp?: () => { isHydrating?: boolean } }
+        return useNuxtApp?.().isHydrating === false
+    })
     return { page, problems }
 }
