@@ -32,6 +32,9 @@ export const fixedInBuefy34 = { fails: version.startsWith('3.3.') }
 /** Buefy 3.6 can set options for one app. */
 export const hasOptionsPerApp = !/^3\.[3-5]\./.test(version)
 
+/** Since Buefy 3.6 too: https://buefy.org/next/documentation/icon-sources */
+export const hasIconAdapters = hasOptionsPerApp
+
 /** Opens a page and collects what goes wrong in it. */
 export async function open(path: string, options?: PageOptions, timeout = 10_000) {
     const problems: string[] = []
