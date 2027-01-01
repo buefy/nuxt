@@ -32,6 +32,13 @@ jobs:
                       vue: latest
                       buefy: latest
                       browser: firefox
+                    # The browser engine of Safari
+                    - name: WebKit
+                      node: 24
+                      nuxt: 4
+                      vue: latest
+                      buefy: latest
+                      browser: webkit
                     # Not a required check, because the cause of a failure can be in Buefy
                     - { name: Buefy release candidate, node: 24, nuxt: 4, vue: latest, buefy: rc }
                     # With current dependencies, even an empty app can't load its scripts in Nuxt
