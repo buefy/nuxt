@@ -50,7 +50,7 @@ const props = defineProps<{ button: boolean }>()
 </template>
 ```
 
-Icons need the CSS of an icon pack. For Buefy's default, run `npm install @mdi/font` and add `css: ['@mdi/font/css/materialdesignicons.min.css']` to `nuxt.config.ts`.
+Icons need the CSS of an icon pack. For Buefy's default, run `npm install @mdi/font` and add `css: ['@mdi/font/css/materialdesignicons.min.css']` to `nuxt.config.ts`. With Buefy 3.6, you can also use [icons without an icon font](#icons-without-an-icon-font).
 
 Do you already use Buefy in a Nuxt app, with your own plugin or with `nuxt-buefy`? See [MIGRATION.md](MIGRATION.md).
 
@@ -116,6 +116,36 @@ export default defineAppConfig({
 })
 ```
 
+### Icons without an icon font
+
+Buefy 3.6 can take its icons from any source, such as Lucide, [Nuxt Icon][nuxt-icon] or your own SVG components. Set its `icons` option in `app.config.ts`, because it takes functions, called adapters:
+
+```ts
+import { House, X } from '@lucide/vue'
+import { buefyIcons, componentIcons } from 'buefy'
+import type { IconRequest } from 'buefy'
+
+export default defineAppConfig({
+    buefy: {
+        icons: [
+            // `home` is a name that your templates use, `close` is an icon of Buefy
+            componentIcons({ home: House, close: X }, { stroke: true }),
+            // With Nuxt Icon: <b-icon icon="lucide:search" />
+            ({ name }: IconRequest) =>
+                name.includes(':') ? { component: 'Icon', props: { name }, stroke: true } : null,
+            // Buefy's own SVG icons, for the rest of its controls
+            buefyIcons,
+        ],
+    },
+})
+```
+
+Use only the adapters that you need. The icons are also in the HTML from the server. [Buefy's docs][icons] have more examples, and the names of all its icons.
+
+For your own `.vue` icons, put them in `components/global/` and answer with their name, such as `{ component: 'AppLogo' }`. In Nuxt 3, `app.config.ts` can't import `.vue` files.
+
+Always use a list, even for one adapter. If your app extends a [layer][layers] that sets `icons` too, Nuxt joins the lists, and yours comes first. With functions instead of lists, Nuxt would call yours with the one of the layer, and all icons would silently come from the icon font again.
+
 ### Themes
 
 With [`<b-theme-switcher>`][switcher], turn on `theme` to avoid a flash of the wrong theme while the page loads. If you use your own themes or `storage-key`, name them:
@@ -158,3 +188,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to set up the module, run its tests and r
 [options]: https://buefy.org/documentation/constructor-options
 [client-only]: https://nuxt.com/docs/api/components/client-only
 [switcher]: https://buefy.org/documentation/themeswitcher
+[icons]: https://buefy.org/next/documentation/icon-sources
+[nuxt-icon]: https://nuxt.com/modules/icon
+[layers]: https://nuxt.com/docs/getting-started/layers
