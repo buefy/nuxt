@@ -39,8 +39,13 @@ jobs:
                       vue: latest
                       buefy: latest
                       browser: webkit
-                    # Not a required check, because the cause of a failure can be in Buefy
+                    # Not required checks, because the cause of a failure can be in Buefy
                     - { name: Buefy release candidate, node: 24, nuxt: 4, vue: latest, buefy: rc }
+                    - name: Buefy release candidate, Nuxt 3
+                      node: 22
+                      nuxt: 3
+                      vue: latest
+                      buefy: rc
                     # With current dependencies, even an empty app can't load its scripts in Nuxt
                     # 4.0, and both of these can't generate a static site
                     - name: oldest Nuxt 4
