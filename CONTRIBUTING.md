@@ -31,7 +31,7 @@ To use a Chromium that is already installed, set `CHROMIUM_PATH` for `npm test`.
 
 - Add a test for a change in behavior, and update the README if users will notice it.
 - Don't silence a hydration warning to make a test pass. If the cause is in Buefy, mark the test with `fails` for the versions that have the bug, as in `test/utils.ts`, and link to the Buefy issue.
-- The release candidate job isn't required for merging. If only that job fails, find out if the cause is in the module or in Buefy, and report it before Buefy's release.
+- The release candidate jobs aren't required for merging. If only those fail, find out if the cause is in the module or in Buefy, and report it before Buefy's release.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for the pull request's title, such as `fix: load the CSS first`. It becomes the commit message.
 - Don't change the version. Maintainers do that for a release.
 - Say in the pull request if it contains AI-generated code. You are responsible for that code, so read and test it first.
